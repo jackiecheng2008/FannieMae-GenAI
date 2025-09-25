@@ -1,0 +1,86 @@
+<div class="container">
+  <div class="row-2" style="align-items:center;margin-bottom:12px">
+    <div>
+      <h1>{{ title }}</h1>
+      <div class="badge">Managed via API Gateway → Lambda → Bedrock</div>
+    </div>
+    <div style="text-align:right">
+      <button class="primary" [disabled]="loading()" (click)="onRun()">
+        {{ loading() ? 'Running…' : 'Run' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h2>1) Model</h2>
+      <label>Choose model</label>
+      <select [(ngModel)]="model().toString()" (ngModelChange)="model.set($event)">
+        <option *ngFor="let m of models" [value]="m.id">{{ m.label }}</option>
+      </select>
+      <div class="row" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+        <div>
+          <label>Temperature</label>
+          <input type="number" min="0" max="2" step="0.1" [value]="temperature()" (input)="temperature.set(($event.target as HTMLInputElement).valueAsNumber)">
+        </div>
+        <div>
+          <label>Max tokens</label>
+          <input type="number" min="1" max="8000" [value]="maxTokens()" (input)="maxTokens.set(($event.target as HTMLInputElement).valueAsNumber)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2) Use case</h2>
+      <label>Select a template</label>
+      <select [(ngModel)]="useCase().toString()" (ngModelChange)="useCase.set($event as any)">
+        <option *ngFor="let u of useCases" [value]="u.id">{{ u.label }}</option>
+      </select>
+      <div style="margin-top:10px">
+        <label>Upload context file (optional for RAG/redaction/moderation):</label>
+        <input type="file" (change)="onFile($event)">
+        <div *ngIf="fileName()" class="badge">Attached: {{ fileName() }}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3) Parameters</h2>
+      <div *ngIf="useCase()==='sql_generation'; else textParams" class="row" style="grid-template-columns:repeat(3,1fr)">
+        <div>
+          <label>Year</label>
+          <input type="number" [value]="year()" (input)="year.set(($event.target as HTMLInputElement).valueAsNumber)">
+        </div>
+        <div>
+          <label>From (month)</label>
+          <input type="number" min="1" max="12" [value]="monthFrom()" (input)="monthFrom.set(($event.target as HTMLInputElement).valueAsNumber)">
+        </div>
+        <div>
+          <label>To (month)</label>
+          <input type="number" min="1" max="12" [value]="monthTo()" (input)="monthTo.set(($event.target as HTMLInputElement).valueAsNumber)">
+        </div>
+      </div>
+      <ng-template #textParams>
+        <label>Prompt</label>
+        <textarea rows="6" [placeholder]="templatePrompt()" (input)="prompt.set(($event.target as HTMLTextAreaElement).value)"></textarea>
+
+        <div *ngIf="useCase()==='batch'" style="margin-top:10px">
+          <label>Batch prompts (one per line)</label>
+          <textarea rows="6" placeholder="Prompt A
+Prompt B" (input)="batchText.set(($event.target as HTMLTextAreaElement).value)"></textarea>
+        </div>
+
+        <div *ngIf="useCase()==='json_extract'" style="margin-top:10px">
+          <label>JSON Schema</label>
+          <textarea rows="8" [value]="jsonSchema()" (input)="jsonSchema.set(($event.target as HTMLTextAreaElement).value)"></textarea>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Result</h2>
+    <div *ngIf="error()" style="color:#b91c1c;margin:6px 0">{{ error() }}</div>
+    <div *ngIf="!result() && !error()" class="badge">No results yet. Run a task to see output here.</div>
+    <pre *ngIf="result()">{{ result() | json }}</pre>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+{
+  "customerid": "1234abcd",
+  "bank": "CapitalOne",
+  "year": 2025,
+  "month": 7,
+  "delinquent_flag": true
+}

@@ -1,0 +1,36 @@
+{
+  "Comment": "Chain generate_sql -> run_athena -> publish_delinquency_event",
+  "StartAt": "GenerateSQL",
+  "States": {
+    "GenerateSQL": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "${lambda_generate_sql}",
+        "Payload.$": "$"
+      },
+      "Next": "RunAthena"
+    },
+    "RunAthena": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "${lambda_run_athena}",
+        "Payload.$": "$"
+      },
+      "Next": "PublishDelinquencyEvent"
+    },
+    "PublishDelinquencyEvent": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "${lambda_publish_event}",
+        "Payload.$": "$"
+      },
+      "End": true
+    }
+  }
+}

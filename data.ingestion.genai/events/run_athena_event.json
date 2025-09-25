@@ -1,0 +1,3 @@
+{
+  "sql": "SELECT customerid, bank, year, month, (currentpayment < monthlypayment*0.5) as delinquent_flag FROM fnm_fame_mortgage.payments WHERE year=2025 AND month BETWEEN 6 AND 8"
+}

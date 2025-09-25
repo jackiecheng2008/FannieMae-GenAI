@@ -1,0 +1,51 @@
+{
+  "Comment": "Chain: generate_sql -> run_athena -> publish_delinquency_event",
+  "StartAt": "GenerateSQL",
+  "States": {
+    "GenerateSQL": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName.$": "$.generate_sql_lambda_arn",
+        "Payload.$": "$.generate_params"
+      },
+      "ResultSelector": {
+        "sql.$": "$.Payload.sql"
+      },
+      "ResultPath": "$.generated",
+      "Next": "RunAthena"
+    },
+    "RunAthena": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName.$": "$.run_athena_lambda_arn",
+        "Payload": {
+          "sql.$": "$.generated.sql"
+        }
+      },
+      "ResultSelector": {
+        "queryExecutionId.$": "$.Payload.queryExecutionId",
+        "state.$": "$.Payload.state",
+        "results_s3.$": "$.Payload.results_s3"
+      },
+      "ResultPath": "$.athena",
+      "Next": "PublishEvent"
+    },
+    "PublishEvent": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName.$": "$.publish_event_lambda_arn",
+        "Payload.$": "$.publish_payload"
+      },
+      "ResultSelector": {
+        "status.$": "$.Payload.status",
+        "failed.$": "$.Payload.failed",
+        "entries.$": "$.Payload.entries"
+      },
+      "ResultPath": "$.publish_result",
+      "End": true
+    }
+  }
+}
